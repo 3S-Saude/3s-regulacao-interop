@@ -1,0 +1,119 @@
+/* Identidade visual da 3S Saúde (cores, fontes e logo de 3ssaude.com) sobre o tema Material. */
+:root {
+  --marca-tinta: #494860;
+  --marca-tinta-escura: #3b3a4f;
+  --marca-verde: #2f7a62;
+  --marca-menta: #77c1a8;
+  --marca-menta-clara: #9ad3bf;
+  --marca-linha: #c9cfcd;
+  --marca-superficie: #f4f6f5;
+  --md-text-font: "Archivo";
+  --md-code-font: "IBM Plex Mono";
+}
+
+/* Tema claro: barra branca com a logo colorida, como no site da empresa. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: var(--marca-superficie);
+  --md-primary-fg-color--dark: var(--marca-tinta);
+  --md-primary-bg-color: var(--marca-tinta);
+  --md-primary-bg-color--light: rgba(73, 72, 96, 0.7);
+  --md-accent-fg-color: var(--marca-verde);
+  --md-accent-fg-color--transparent: rgba(47, 122, 98, 0.1);
+  --md-default-fg-color: rgba(59, 58, 79, 0.95);
+  --md-default-fg-color--light: rgba(59, 58, 79, 0.72);
+  --md-default-fg-color--lighter: rgba(59, 58, 79, 0.36);
+  --md-default-fg-color--lightest: rgba(59, 58, 79, 0.08);
+  --md-typeset-a-color: var(--marca-verde);
+  --md-code-bg-color: var(--marca-superficie);
+  --md-footer-bg-color: var(--marca-tinta);
+  --md-footer-bg-color--dark: var(--marca-tinta-escura);
+}
+
+/* Tema escuro: fundo no tom da tinta, barra escura com a logo negativa. */
+[data-md-color-scheme="slate"] {
+  --md-hue: 244;
+  --md-primary-fg-color: var(--marca-tinta-escura);
+  --md-primary-fg-color--light: var(--marca-tinta);
+  --md-primary-fg-color--dark: #2e2d3e;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.7);
+  --md-accent-fg-color: var(--marca-menta-clara);
+  --md-accent-fg-color--transparent: rgba(119, 193, 168, 0.1);
+  --md-typeset-a-color: var(--marca-menta);
+  --md-footer-bg-color: var(--marca-tinta-escura);
+  --md-footer-bg-color--dark: #2e2d3e;
+}
+[data-md-color-scheme="slate"] .md-logo img {
+  content: url("./3s-saude-negativo.svg");
+}
+
+/* Barra superior: logo maior, separador antes do nome do site e linha fina embaixo. */
+.md-header {
+  border-bottom: 1px solid var(--marca-linha);
+}
+[data-md-color-scheme="slate"] .md-header {
+  border-bottom-color: transparent;
+}
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.6rem;
+  width: auto;
+}
+.md-nav__button.md-logo img {
+  height: 2rem;
+  width: auto;
+}
+.md-header__title {
+  font-weight: 600;
+}
+@media screen and (min-width: 76.25em) {
+  .md-header__title {
+    margin-left: 0.6rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--marca-linha);
+  }
+  [data-md-color-scheme="slate"] .md-header__title {
+    border-left-color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+/* Busca na barra branca. */
+@media screen and (min-width: 60em) {
+  [data-md-color-scheme="default"] .md-search__input {
+    background-color: var(--marca-superficie);
+  }
+  [data-md-color-scheme="default"] .md-search__input:hover {
+    background-color: #e9edeb;
+  }
+}
+
+/* Títulos na tinta da marca, em Archivo forte, como no site da empresa. */
+.md-typeset h1,
+.md-typeset h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.md-typeset h3 {
+  font-weight: 600;
+}
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2,
+[data-md-color-scheme="default"] .md-typeset h3 {
+  color: var(--marca-tinta);
+}
+
+/* Rótulos em mono, maiúsculas e verde, como os do site da empresa. */
+.md-nav--secondary > .md-nav__title,
+.md-typeset table:not([class]) th {
+  font-family: var(--md-code-font-family);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.md-nav--secondary > .md-nav__title {
+  color: var(--marca-verde);
+}
+[data-md-color-scheme="slate"] .md-nav--secondary > .md-nav__title {
+  color: var(--marca-menta);
+}
