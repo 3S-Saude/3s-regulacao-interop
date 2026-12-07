@@ -1,0 +1,154 @@
+# Em PR para a main, só constrói: o PR sync/<versão> mostra link ou âncora que o MkDocs recusa (--strict) antes do
+# merge. A publicação roda no push na main ou à mão.
+#
+# Site: guia (MkDocs Material, configuração no mkdocs.yml da raiz) e referência da API (Redoc sobre
+# openapi/interop-v1.json) em https://3s-saude.github.io/3s-regulacao-interop/. O Mermaid e o Redoc são servidos pelo
+# próprio site, em versão fixa e com a integridade conferida: nenhuma página busca script, fonte ou imagem de terceiros.
+name: Pages
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        branches:
+            - main
+    workflow_dispatch:
+
+# Cada job recebe só o que usa: a construção instala pacotes e roda o MkDocs sem poder publicar.
+permissions:
+    contents: read
+
+defaults:
+    run:
+        # Com shell explícito, o Actions usa `bash -eo pipefail`. Sem ele, um pipe esconderia a falha do primeiro
+        # comando.
+        shell: bash
+
+jobs:
+    construir:
+        name: Construir o site
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        env:
+            # Versão e integridade publicadas no registro do npm: npm view <pacote>@<versão> dist.integrity
+            MERMAID_VERSAO: 11.17.2
+            MERMAID_INTEGRIDADE: sha512-V6K3C8EBdEsPFZXSKMJe6ppQOENxuHARr9GvHX4hh47lAbhMRD9qf4oEK7LoaRQxULMa80/qt5gHO73aCleBBg==
+            REDOC_VERSAO: 2.5.4
+            REDOC_INTEGRIDADE: sha512-M6jWhG1qoBnH6TFmzJnstyCZ87HmOY/UzDm78mHiYihEdlV/YcS9ogOo1NlElnJMeLsyxHFe2yFc4sNjHTrABQ==
+        steps:
+            - name: Baixar código
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Python
+              uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+              with:
+                  python-version: "3.13"
+
+            - name: Dependências do site
+              # Versões e hashes fixos (requirements-site.txt, gerado com pip-compile --generate-hashes).
+              run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-site.txt
+
+            - name: Fonte do site
+              # O guia e o kit se citam por caminho relativo (../kit/README.md): as pastas entram juntas, com a mesma
+              # estrutura do repositório.
+              run: |
+                  set -euo pipefail
+                  rm -rf _fonte_site _site
+                  mkdir _fonte_site
+                  cp -R publico kit postman openapi _fonte_site/
+
+            - name: Mermaid e Redoc (versão fixa, integridade conferida)
+              # Sem o Mermaid carregado, o tema o busca no unpkg a cada visita; o mkdocs.yml declara este arquivo em
+              # extra_javascript. O Redoc vai para api/ depois da construção.
+              run: |
+                  set -euo pipefail
+                  baixar() { # pacote versão integridade arquivo-no-pacote destino
+                      local tgz="$RUNNER_TEMP/$1-$2.tgz"
+                      curl -fsSL --proto '=https' --retry 3 "https://registry.npmjs.org/$1/-/$1-$2.tgz" -o "$tgz"
+                      if [ "sha512-$(openssl dgst -sha512 -binary "$tgz" | openssl base64 -A)" != "$3" ]; then
+                          echo "::error::Integridade divergente em $1@$2."
+                          exit 1
+                      fi
+                      mkdir -p "$(dirname "$5")"
+                      tar -xzOf "$tgz" "package/$4" > "$5"
+                  }
+                  baixar mermaid "$MERMAID_VERSAO" "$MERMAID_INTEGRIDADE" dist/mermaid.min.js \
+                      _fonte_site/assets/javascripts/mermaid.min.js
+                  baixar redoc "$REDOC_VERSAO" "$REDOC_INTEGRIDADE" bundles/redoc.standalone.js \
+                      "$RUNNER_TEMP/redoc.standalone.js"
+
+            - name: Guia
+              run: python -m mkdocs build --strict
+
+            - name: Página inicial e referência da API
+              run: |
+                  set -euo pipefail
+                  cat > _site/index.html <<'HTML'
+                  <!doctype html>
+                  <html lang="pt-BR">
+                  <head>
+                  <meta charset="utf-8">
+                  <title>API de interoperabilidade</title>
+                  <meta http-equiv="refresh" content="0; url=publico/">
+                  <link rel="canonical" href="publico/">
+                  </head>
+                  <body><p><a href="publico/">Guia do integrador</a></p></body>
+                  </html>
+                  HTML
+                  mkdir -p _site/api
+                  cp "$RUNNER_TEMP/redoc.standalone.js" _site/api/redoc.standalone.js
+                  # A CSP recusa qualquer endereço fora do site, inclusive o logo que o rodapé do Redoc busca no CDN
+                  # da Redocly (não há opção para desligá-lo).
+                  cat > _site/api/index.html <<'HTML'
+                  <!doctype html>
+                  <html lang="pt-BR">
+                  <head>
+                  <meta charset="utf-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1">
+                  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+                  <title>Referência da API de interoperabilidade</title>
+                  <style>
+                  body { margin: 0; }
+                  .topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: 3rem; padding: 0 1rem; background: #4051b5; font: 600 0.95rem/1 system-ui, sans-serif; }
+                  .topo a { color: #fff; text-decoration: none; }
+                  .topo a:hover { text-decoration: underline; }
+                  </style>
+                  </head>
+                  <body>
+                  <header class="topo"><a href="../publico/">API de interoperabilidade: guia do integrador</a></header>
+                  <redoc spec-url="../openapi/interop-v1.json" scroll-y-offset=".topo"></redoc>
+                  <script src="redoc.standalone.js"></script>
+                  </body>
+                  </html>
+                  HTML
+                  test -f _site/openapi/interop-v1.json
+
+            - name: Guardar o site
+              uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+              with:
+                  path: _site
+
+    publicar:
+        name: Publicar no Pages
+        needs: construir
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+        # Fila só na publicação: com ela no workflow, o build de um PR entraria no grupo e poderia descartar um deploy
+        # pendente (o GitHub guarda uma única execução pendente por grupo).
+        concurrency:
+            group: pages
+            cancel-in-progress: false
+        permissions:
+            pages: write
+            id-token: write
+        timeout-minutes: 10
+        environment:
+            name: github-pages
+            url: ${{ steps.pages.outputs.page_url }}
+        steps:
+            - name: Publicar
+              id: pages
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
