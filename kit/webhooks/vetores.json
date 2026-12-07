@@ -1,0 +1,109 @@
+{
+  "descricao": "Vetores de teste da assinatura dos webhooks (Standard Webhooks, variante assimétrica v1a, Ed25519). Para cada caso, verifique com a chave de teste e com o relógio em `agora`; o resultado precisa ser `valido`. O corpo é texto UTF-8: assine e verifique os bytes desse texto, sem reformatar o JSON.",
+  "aviso": "Chave de teste pública (RFC 8032, teste 1). Serve só para desenvolver: a plataforma nunca assina com ela. Em produção, verifique apenas com as chaves de GET /webhooks/chaves da instância.",
+  "chave_de_teste": {
+    "id": "21fe31dfa154a261",
+    "algoritmo": "Ed25519",
+    "chave_publica": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+    "semente_hex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+  },
+  "agora": 1796390432,
+  "tolerancia_segundos": 300,
+  "casos": [
+    {
+      "nome": "encaminhamento.criado",
+      "valido": true,
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,vBLWVXZyo+pxNfNvady1qL9230A0u8q3Jv+/W5pH5Byn6G6eWzVqC3Z4DXJEG4xYbuwNO2yTr7D8bew+e3E5Dg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":1,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    },
+    {
+      "nome": "encaminhamento.agendamento_alterado",
+      "valido": true,
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a22",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,oH07VWkSS8uTxwKB4GXU5mYwnExXNdQZZFisO3VBf0RoPYaTKxZuDWCE8MXJBCgY7cme8qUMjXvPV1Tdkk0CAg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a22\",\"tipo\":\"encaminhamento.agendamento_alterado\",\"ocorrido_em\":\"2026-12-04T09:30:00.512-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":2,\"causa\":{\"id\":\"agendado\",\"nome\":\"Agendado\"}}"
+    },
+    {
+      "nome": "encaminhamento.cancelado",
+      "valido": true,
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a23",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,LpxavortJK+E3JIIdEIUNmyO6Pj21xZDjYnI/mzC34JzP9S0MWSvk4jWCmaX/LCS6dJHmjahPUIKiv+wpAHuCA=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a23\",\"tipo\":\"encaminhamento.cancelado\",\"ocorrido_em\":\"2026-12-04T10:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":3,\"causa\":{\"id\":\"desistencia\",\"nome\":\"Desistência\"}}"
+    },
+    {
+      "nome": "webhook.verificacao",
+      "valido": true,
+      "cabecalhos": {
+        "webhook-id": "d2e4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e5f",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,hfRRURjO2pssxi0id0BT2IWE1Zk05Al1NweFzCX3wfHAFz9wSL+rjKkjhHIIsnMz7gZaaejT/zbkwjGRQaSzDA=="
+      },
+      "corpo": "{\"id\":\"d2e4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e5f\",\"tipo\":\"webhook.verificacao\",\"ocorrido_em\":\"2026-12-04T10:15:00-03:00\",\"endpoint\":{\"codigo\":\"6f1c2b0e-4d1a-4a77-9a55-0b8f2c3d4e5f\"},\"desafio\":\"q3Vt0kE2m8YbJ5wR1sXcN7aP4dLzF6hGuTiOyB9eKvA\"}"
+    },
+    {
+      "nome": "rotação: duas assinaturas, uma da chave publicada",
+      "valido": true,
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,BP0++k07XieY/St0ZNRPVqLaLu6PFmgl5MvK4IVB/BAmnybGS388VUGmUyH6NPyxQ7Js1zM0l51VBsOWOtvnDg== v1a,vBLWVXZyo+pxNfNvady1qL9230A0u8q3Jv+/W5pH5Byn6G6eWzVqC3Z4DXJEG4xYbuwNO2yTr7D8bew+e3E5Dg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":1,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    },
+    {
+      "nome": "corpo alterado depois da assinatura",
+      "valido": false,
+      "motivo": "A assinatura cobre os bytes do corpo: verifique os bytes recebidos, antes de interpretar o JSON.",
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,vBLWVXZyo+pxNfNvady1qL9230A0u8q3Jv+/W5pH5Byn6G6eWzVqC3Z4DXJEG4xYbuwNO2yTr7D8bew+e3E5Dg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":9,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    },
+    {
+      "nome": "assinada por uma chave que não é da instância",
+      "valido": false,
+      "motivo": "Nenhuma assinatura confere com as chaves publicadas.",
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,BP0++k07XieY/St0ZNRPVqLaLu6PFmgl5MvK4IVB/BAmnybGS388VUGmUyH6NPyxQ7Js1zM0l51VBsOWOtvnDg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":1,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    },
+    {
+      "nome": "webhook-id diferente do assinado",
+      "valido": false,
+      "motivo": "O conteúdo assinado começa pelo webhook-id: trocar o cabeçalho invalida a assinatura.",
+      "cabecalhos": {
+        "webhook-id": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "webhook-timestamp": "1796390432",
+        "webhook-signature": "v1a,vBLWVXZyo+pxNfNvady1qL9230A0u8q3Jv+/W5pH5Byn6G6eWzVqC3Z4DXJEG4xYbuwNO2yTr7D8bew+e3E5Dg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":1,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    },
+    {
+      "nome": "timestamp fora da tolerância",
+      "valido": false,
+      "motivo": "A assinatura confere, mas a mensagem tem uma hora: recuse fora da tolerância, contra repetição.",
+      "cabecalhos": {
+        "webhook-id": "5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21",
+        "webhook-timestamp": "1796386832",
+        "webhook-signature": "v1a,v8Dj/d8GGCtcukRb+BTc5C/t9n8FRFmu6MikNyOWjcFqGXIdTHqqAIvaK7OStYnDzI7kfKz7X9IH+v9M+CLxBg=="
+      },
+      "corpo": "{\"id\":\"5e0c1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a21\",\"tipo\":\"encaminhamento.criado\",\"ocorrido_em\":\"2026-12-04T09:00:00-03:00\",\"recurso\":{\"tipo\":\"encaminhamento\",\"codigo\":\"3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b\"},\"ordem\":1,\"causa\":{\"id\":\"encaminhado\",\"nome\":\"Encaminhado ao prestador\"}}"
+    }
+  ]
+}

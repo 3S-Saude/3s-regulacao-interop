@@ -1,0 +1,32 @@
+# Kit do integrador: mock local da API de máquina e do endpoint de token do Keycloak, sobre os contratos
+# versionados. Sem credencial real e sem dado real. Uso e limites em README.md.
+#
+#   docker compose up
+#
+# API:   http://localhost:4010/api/interop/v1
+# Token: http://localhost:4011/realms/interop/protocol/openid-connect/token
+#
+# A imagem do Prism só existe para amd64 (roda emulada em arm64) e já usa o tini como processo inicial.
+# `--multiprocess=false`: o modo multiprocesso padrão do Prism 5 não sobe nessa imagem.
+# Versão fixada: o mock depende do comportamento desta versão (o multiprocesso, o exemplo do componente no lugar
+# dos nomeados, o primeiro exemplo na resposta 422). Ao trocá-la, repita os exemplos do README com a imagem nova.
+name: kit-integrador-interop
+
+services:
+  api:
+    image: stoplight/prism:5.15.10
+    platform: linux/amd64
+    command: mock --multiprocess=false -h 0.0.0.0 -p 4010 /contratos/interop-v1.json
+    ports:
+      - "4010:4010"
+    volumes:
+      - ../openapi/interop-v1.json:/contratos/interop-v1.json:ro
+
+  token:
+    image: stoplight/prism:5.15.10
+    platform: linux/amd64
+    command: mock --multiprocess=false -h 0.0.0.0 -p 4011 /contratos/token-keycloak.json
+    ports:
+      - "4011:4011"
+    volumes:
+      - ./token/token-keycloak.json:/contratos/token-keycloak.json:ro
