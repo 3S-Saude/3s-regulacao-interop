@@ -1,0 +1,3739 @@
+{
+  "components": {
+    "schemas": {
+      "AgendamentoPublicoOut": {
+        "properties": {
+          "horario": {
+            "format": "date-time",
+            "title": "Horario",
+            "type": "string"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoAgendamentoOut"
+          }
+        },
+        "required": [
+          "horario",
+          "situacao"
+        ],
+        "title": "AgendamentoPublicoOut",
+        "type": "object"
+      },
+      "CausaEventoIntegracao": {
+        "description": "Por que o evento aconteceu, um conjunto só para os três tipos.\n\nNo `encaminhamento.cancelado`, a causa é o mesmo motivo público do encerramento que a leitura\ndevolve (`MotivoEncerramentoEncaminhamento`), derivado do estado gravado; um teste confere que os\ndois conjuntos não divergem.",
+        "enum": [
+          "encaminhado",
+          "agendado",
+          "remarcado",
+          "agendamento_cancelado",
+          "agendamento_expirado",
+          "descentralizacao_inativada",
+          "falta_registrada",
+          "atendimento_registrado",
+          "reconciliacao",
+          "obito",
+          "ja_realizou",
+          "desistencia",
+          "impossibilidade_clinica",
+          "impossibilidade_contato",
+          "recusa_paciente",
+          "recusa_prestador",
+          "cancelamento_oferta",
+          "prazo_sem_acao_prestador",
+          "limite_faltas",
+          "solicitacao_cancelada"
+        ],
+        "title": "CausaEventoIntegracao",
+        "type": "string"
+      },
+      "CausaEventoWebhookPublicaOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CausaEventoIntegracao"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "CausaEventoWebhookPublicaOut",
+        "type": "object"
+      },
+      "ChaveWebhookOut": {
+        "properties": {
+          "algoritmo": {
+            "const": "Ed25519",
+            "title": "Algoritmo",
+            "type": "string"
+          },
+          "chave_publica": {
+            "title": "Chave Publica",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pem": {
+            "title": "Pem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "algoritmo",
+          "chave_publica",
+          "pem"
+        ],
+        "title": "ChaveWebhookOut",
+        "type": "object"
+      },
+      "ChavesWebhookOut": {
+        "description": "Chaves públicas que assinam os webhooks. Na rotação, a nova chave aparece aqui antes de assinar sozinha.",
+        "examples": [
+          {
+            "chaves": [
+              {
+                "algoritmo": "Ed25519",
+                "chave_publica": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+                "id": "21fe31dfa154a261",
+                "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n"
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "chaves": {
+            "items": {
+              "$ref": "#/components/schemas/ChaveWebhookOut"
+            },
+            "title": "Chaves",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chaves"
+        ],
+        "title": "ChavesWebhookOut",
+        "type": "object"
+      },
+      "ClassificacaoRiscoPublicaOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "ClassificacaoRiscoPublicaOut",
+        "type": "object"
+      },
+      "ClinicoPublicoOut": {
+        "properties": {
+          "cid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodigoNomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comorbidades": {
+            "items": {
+              "$ref": "#/components/schemas/CodigoNomeOut"
+            },
+            "title": "Comorbidades",
+            "type": "array"
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa"
+          }
+        },
+        "required": [
+          "comorbidades"
+        ],
+        "title": "ClinicoPublicoOut",
+        "type": "object"
+      },
+      "CodigoNomeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "CodigoNomeOut",
+        "type": "object"
+      },
+      "ConfirmarEndpointWebhookIn": {
+        "description": "O código do endpoint e o desafio recebidos na mensagem `webhook.verificacao`.",
+        "examples": [
+          {
+            "desafio": "q3Vt0kE2m8YbJ5wR1sXcN7aP4dLzF6hGuTiOyB9eKvA",
+            "endpoint": "6f1c2b0e-4d1a-4a77-9a55-0b8f2c3d4e5f"
+          }
+        ],
+        "properties": {
+          "desafio": {
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "Desafio",
+            "type": "string"
+          },
+          "endpoint": {
+            "format": "uuid",
+            "title": "Endpoint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "desafio"
+        ],
+        "title": "ConfirmarEndpointWebhookIn",
+        "type": "object"
+      },
+      "CredencialPublicaOut": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "expira_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expira Em"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoCredencialPublicaOut"
+          }
+        },
+        "required": [
+          "client_id",
+          "situacao"
+        ],
+        "title": "CredencialPublicaOut",
+        "type": "object"
+      },
+      "DesafioWebhook": {
+        "description": "Mensagem de verificação enviada ao endpoint recém-cadastrado (e em cada reenvio do desafio).",
+        "examples": [
+          {
+            "desafio": "q3Vt0kE2m8YbJ5wR1sXcN7aP4dLzF6hGuTiOyB9eKvA",
+            "endpoint": {
+              "codigo": "6f1c2b0e-4d1a-4a77-9a55-0b8f2c3d4e5f"
+            },
+            "id": "d2e4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e5f",
+            "ocorrido_em": "2026-12-04T10:14:02-03:00",
+            "tipo": "webhook.verificacao"
+          }
+        ],
+        "properties": {
+          "desafio": {
+            "title": "Desafio",
+            "type": "string"
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/EndpointDesafioWebhookOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ocorrido_em": {
+            "format": "date-time",
+            "title": "Ocorrido Em",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "webhook.verificacao",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "ocorrido_em",
+          "endpoint",
+          "desafio"
+        ],
+        "title": "DesafioWebhook",
+        "type": "object"
+      },
+      "EfeitoComandoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EfeitoComandoPrestador"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "EfeitoComandoOut",
+        "type": "object"
+      },
+      "EfeitoComandoPrestador": {
+        "description": "O que um comando do prestador fez. `sem_alteracao` responde o reenvio de um estado que já vale, por\nexemplo o mesmo horário ou a falta já registrada: não há nova escrita.",
+        "enum": [
+          "agendado",
+          "remarcado",
+          "falta_registrada",
+          "atendimento_registrado",
+          "sem_alteracao"
+        ],
+        "title": "EfeitoComandoPrestador",
+        "type": "string"
+      },
+      "EncaminhamentoDetalheOut": {
+        "description": "Encaminhamento visto pelo prestador. `clinico` só vem com o escopo `encaminhamentos:ler_clinico`.",
+        "examples": [
+          {
+            "agendamento": {
+              "horario": "2026-12-10T08:00:00-03:00",
+              "situacao": {
+                "id": "agendado",
+                "nome": "Agendado"
+              }
+            },
+            "classificacao_risco": {
+              "id": 3,
+              "nome": "Amarelo"
+            },
+            "clinico": null,
+            "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+            "encaminhado_em": "2026-12-01T09:30:00-03:00",
+            "encerramento": null,
+            "especialidade": null,
+            "faltas": 0,
+            "janela_agendamento": {
+              "data_maxima": "2026-12-31",
+              "data_minima": "2026-12-02"
+            },
+            "paciente": {
+              "cns": "898000000000000",
+              "cpf": "12345678909",
+              "data_nascimento": "1980-05-17",
+              "nome": "PACIENTE EXEMPLO",
+              "registrado_com_dados_da_mae": false,
+              "sexo": {
+                "id": "F",
+                "nome": "Feminino"
+              },
+              "telefone": "00900000000"
+            },
+            "procedimento": {
+              "id": "0206010010",
+              "nome": "0206010010 - TOMOGRAFIA COMPUTADORIZADA DO CRANIO"
+            },
+            "situacao": {
+              "id": "agendado",
+              "nome": "Agendado"
+            },
+            "solicitante": {
+              "id": "9000002",
+              "municipio": {
+                "id": "9100001",
+                "nome": "Município Exemplo"
+              },
+              "nome": "9000002 - UNIDADE BÁSICA EXEMPLO"
+            },
+            "tipo": {
+              "id": "exame",
+              "nome": "Exame"
+            }
+          },
+          {
+            "agendamento": {
+              "horario": "2026-12-10T08:00:00-03:00",
+              "situacao": {
+                "id": "agendado",
+                "nome": "Agendado"
+              }
+            },
+            "classificacao_risco": {
+              "id": 3,
+              "nome": "Amarelo"
+            },
+            "clinico": {
+              "cid": {
+                "id": "G43.9",
+                "nome": "G43.9 - Enxaqueca, sem especificação"
+              },
+              "comorbidades": [
+                {
+                  "id": "I10",
+                  "nome": "I10 - Hipertensão essencial (primária)"
+                }
+              ],
+              "justificativa": "Cefaleia persistente há três meses, sem resposta ao tratamento."
+            },
+            "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+            "encaminhado_em": "2026-12-01T09:30:00-03:00",
+            "encerramento": null,
+            "especialidade": null,
+            "faltas": 0,
+            "janela_agendamento": {
+              "data_maxima": "2026-12-31",
+              "data_minima": "2026-12-02"
+            },
+            "paciente": {
+              "cns": "898000000000000",
+              "cpf": "12345678909",
+              "data_nascimento": "1980-05-17",
+              "nome": "PACIENTE EXEMPLO",
+              "registrado_com_dados_da_mae": false,
+              "sexo": {
+                "id": "F",
+                "nome": "Feminino"
+              },
+              "telefone": "00900000000"
+            },
+            "procedimento": {
+              "id": "0206010010",
+              "nome": "0206010010 - TOMOGRAFIA COMPUTADORIZADA DO CRANIO"
+            },
+            "situacao": {
+              "id": "agendado",
+              "nome": "Agendado"
+            },
+            "solicitante": {
+              "id": "9000002",
+              "municipio": {
+                "id": "9100001",
+                "nome": "Município Exemplo"
+              },
+              "nome": "9000002 - UNIDADE BÁSICA EXEMPLO"
+            },
+            "tipo": {
+              "id": "exame",
+              "nome": "Exame"
+            }
+          }
+        ],
+        "properties": {
+          "agendamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgendamentoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "classificacao_risco": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClassificacaoRiscoPublicaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clinico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClinicoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "encaminhado_em": {
+            "format": "date-time",
+            "title": "Encaminhado Em",
+            "type": "string"
+          },
+          "encerramento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EncerramentoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "especialidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EspecialidadePublicaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "faltas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Faltas que contam para o limite estadual, no contador do item. Só nas situações em aberto: o contador reinicia quando o item é reencaminhado por faltas.",
+            "title": "Faltas"
+          },
+          "janela_agendamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JanelaAgendamentoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paciente": {
+            "$ref": "#/components/schemas/PacientePublicoOut"
+          },
+          "procedimento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodigoNomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoOut"
+          },
+          "solicitante": {
+            "$ref": "#/components/schemas/SolicitantePublicoOut"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoEncaminhamentoOut"
+          }
+        },
+        "required": [
+          "codigo",
+          "situacao",
+          "tipo",
+          "encaminhado_em",
+          "solicitante",
+          "paciente"
+        ],
+        "title": "EncaminhamentoDetalheOut",
+        "type": "object"
+      },
+      "EncaminhamentoResumoOut": {
+        "properties": {
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "encaminhado_em": {
+            "format": "date-time",
+            "title": "Encaminhado Em",
+            "type": "string"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoOut"
+          }
+        },
+        "required": [
+          "codigo",
+          "situacao",
+          "encaminhado_em"
+        ],
+        "title": "EncaminhamentoResumoOut",
+        "type": "object"
+      },
+      "EncaminhamentosFilter": {
+        "properties": {
+          "alterado_desde": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só encaminhamentos alterados a partir deste instante (ISO 8601 com offset), inclusive: encaminhamento, cancelamento ou devolução, agendamento, remarcação, cancelamento do agendamento, falta e atendimento. Alcança as alterações gravadas enquanto o estabelecimento tem integração ativa com encaminhamentos:ler e a instância grava eventos; para o que veio antes, liste as situações em aberto. Na instância que não registra as alterações, o filtro responde 422, e não uma página vazia. Para buscar o que mudou, use o instante da consulta anterior menos uma margem de alguns minutos e compare a situação com a que o sistema já tem: uma alteração pode ser confirmada depois, com instante anterior.",
+            "title": "Alterado Desde"
+          },
+          "encaminhado_desde": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só encaminhamentos gravados a partir deste instante (ISO 8601 com offset), inclusive. Para buscar os novos, use o encaminhado_em do último lido menos uma margem de alguns minutos e descarte os códigos já conhecidos: um encaminhamento em lote pode ser confirmado depois, com instante anterior.",
+            "title": "Encaminhado Desde"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SituacaoEncaminhamentoPrestador"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Uma ou mais situações. Repita o parâmetro para combinar: ?situacao=agendado&situacao=faltou.",
+            "title": "Situacao"
+          }
+        },
+        "title": "EncaminhamentosFilter",
+        "type": "object"
+      },
+      "EncaminhamentosPaginaOut": {
+        "description": "Uma página da listagem. Sem `proximo_cursor`, a listagem acabou.",
+        "examples": [
+          {
+            "itens": [
+              {
+                "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+                "encaminhado_em": "2026-12-01T09:30:00-03:00",
+                "situacao": {
+                  "id": "aguardando_agendamento",
+                  "nome": "Aguardando agendamento"
+                }
+              }
+            ],
+            "proximo_cursor": "WyIyMDI2LTEyLTAxVDEyOjMwOjAwKzAwOjAwIiwxXQ:exemplo"
+          }
+        ],
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/EncaminhamentoResumoOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "proximo_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo Cursor"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "title": "EncaminhamentosPaginaOut",
+        "type": "object"
+      },
+      "EncerramentoPublicoOut": {
+        "properties": {
+          "em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Em"
+          },
+          "motivo": {
+            "$ref": "#/components/schemas/MotivoEncerramentoOut"
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "title": "EncerramentoPublicoOut",
+        "type": "object"
+      },
+      "EndpointDesafioWebhookOut": {
+        "properties": {
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo"
+        ],
+        "title": "EndpointDesafioWebhookOut",
+        "type": "object"
+      },
+      "EndpointWebhookConfirmadoOut": {
+        "examples": [
+          {
+            "confirmado_em": "2026-12-04T10:15:00-03:00",
+            "endpoint": "6f1c2b0e-4d1a-4a77-9a55-0b8f2c3d4e5f",
+            "situacao": {
+              "id": "ativo",
+              "nome": "Ativo"
+            },
+            "tipos_evento": [
+              {
+                "id": "encaminhamento.criado",
+                "nome": "Encaminhamento criado"
+              },
+              {
+                "id": "encaminhamento.cancelado",
+                "nome": "Encaminhamento cancelado ou devolvido"
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "confirmado_em": {
+            "format": "date-time",
+            "title": "Confirmado Em",
+            "type": "string"
+          },
+          "endpoint": {
+            "format": "uuid",
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEndpointWebhookPublicaOut"
+          },
+          "tipos_evento": {
+            "items": {
+              "$ref": "#/components/schemas/TipoEventoPublicoOut"
+            },
+            "title": "Tipos Evento",
+            "type": "array"
+          }
+        },
+        "required": [
+          "endpoint",
+          "situacao",
+          "tipos_evento",
+          "confirmado_em"
+        ],
+        "title": "EndpointWebhookConfirmadoOut",
+        "type": "object"
+      },
+      "ErroCampoOut": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo",
+          "mensagem"
+        ],
+        "title": "ErroCampoOut",
+        "type": "object"
+      },
+      "EscopoIntegracaoTerceiro": {
+        "enum": [
+          "encaminhamentos:ler",
+          "encaminhamentos:ler_clinico",
+          "agendamentos:informar",
+          "agendamentos:situacao",
+          "agendamentos:concluir",
+          "webhooks:confirmar"
+        ],
+        "title": "EscopoIntegracaoTerceiro",
+        "type": "string"
+      },
+      "EscopoPublicoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EscopoIntegracaoTerceiro"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "EscopoPublicoOut",
+        "type": "object"
+      },
+      "EspecialidadePublicaOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "EspecialidadePublicaOut",
+        "type": "object"
+      },
+      "EstabelecimentoPublicoOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "EstabelecimentoPublicoOut",
+        "type": "object"
+      },
+      "EuOut": {
+        "description": "Quem está chamando: integração, estabelecimento, credencial e escopos concedidos.",
+        "examples": [
+          {
+            "credencial": {
+              "client_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+              "expira_em": null,
+              "situacao": {
+                "id": "vigente",
+                "nome": "Vigente"
+              }
+            },
+            "escopos": [
+              {
+                "id": "encaminhamentos:ler",
+                "nome": "Ler encaminhamentos"
+              }
+            ],
+            "estabelecimento": {
+              "id": "9000001",
+              "nome": "9000001 - CLÍNICA EXEMPLO"
+            },
+            "integracao": {
+              "id": 12,
+              "sistema": "Prontuário Exemplo",
+              "situacao": {
+                "id": "ativa",
+                "nome": "Ativa"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "credencial": {
+            "$ref": "#/components/schemas/CredencialPublicaOut"
+          },
+          "escopos": {
+            "items": {
+              "$ref": "#/components/schemas/EscopoPublicoOut"
+            },
+            "title": "Escopos",
+            "type": "array"
+          },
+          "estabelecimento": {
+            "$ref": "#/components/schemas/EstabelecimentoPublicoOut"
+          },
+          "integracao": {
+            "$ref": "#/components/schemas/IntegracaoPublicaOut"
+          }
+        },
+        "required": [
+          "integracao",
+          "estabelecimento",
+          "credencial",
+          "escopos"
+        ],
+        "title": "EuOut",
+        "type": "object"
+      },
+      "EventoWebhook": {
+        "description": "Corpo de cada evento entregue ao endpoint. Magro: o integrador relê o detalhe pela API.",
+        "examples": [
+          {
+            "causa": {
+              "id": "agendado",
+              "nome": "Agendado"
+            },
+            "id": "0b6a3e8c-2f4d-4c1e-9a7b-5d2c8e1f3a40",
+            "ocorrido_em": "2026-12-04T10:20:31.512-03:00",
+            "ordem": 3,
+            "recurso": {
+              "codigo": "9c1d7e3a-58b2-4f60-8a1e-2b7c4d9e0f13",
+              "tipo": "encaminhamento"
+            },
+            "tipo": "encaminhamento.agendamento_alterado"
+          }
+        ],
+        "properties": {
+          "causa": {
+            "$ref": "#/components/schemas/CausaEventoWebhookPublicaOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ocorrido_em": {
+            "format": "date-time",
+            "title": "Ocorrido Em",
+            "type": "string"
+          },
+          "ordem": {
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "recurso": {
+            "$ref": "#/components/schemas/RecursoEventoWebhookPublicoOut"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoEventoIntegracao"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "ocorrido_em",
+          "recurso",
+          "ordem",
+          "causa"
+        ],
+        "title": "EventoWebhook",
+        "type": "object"
+      },
+      "ExecucaoAmbulatorialPublicaIn": {
+        "properties": {
+          "data_atendimento": {
+            "description": "Data efetiva do atendimento (ISO 8601). Não pode ser futura.",
+            "format": "date",
+            "title": "Data Atendimento",
+            "type": "string"
+          },
+          "executante": {
+            "$ref": "#/components/schemas/ExecutanteIn"
+          },
+          "numero_autorizacao": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,13}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Número de autorização, quando o gestor exige para o procedimento.",
+            "title": "Numero Autorizacao"
+          },
+          "servico_classificacao": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Serviço e classificação do CNES, seis dígitos (três do serviço e três da classificação).",
+            "title": "Servico Classificacao"
+          }
+        },
+        "required": [
+          "executante",
+          "data_atendimento"
+        ],
+        "title": "ExecucaoAmbulatorialPublicaIn",
+        "type": "object"
+      },
+      "ExecutanteIn": {
+        "properties": {
+          "cbo": {
+            "description": "CBO com que o profissional executou; precisa ser o do vínculo dele no prestador.",
+            "pattern": "^[0-9A-Z]{6}$",
+            "title": "Cbo",
+            "type": "string"
+          },
+          "cpf": {
+            "description": "CPF, só dígitos, do profissional que executou.",
+            "pattern": "^\\d{11}$",
+            "title": "Cpf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cpf",
+          "cbo"
+        ],
+        "title": "ExecutanteIn",
+        "type": "object"
+      },
+      "InformarAgendamentoIn": {
+        "examples": [
+          {
+            "horario": "2026-12-15T09:30:00-03:00",
+            "operador": {
+              "cpf": "00000000191",
+              "papel": "auxiliar_administrativo"
+            }
+          }
+        ],
+        "properties": {
+          "horario": {
+            "description": "Data e hora do atendimento, em ISO 8601 com offset. Precisa respeitar a janela de agendamento do detalhe do encaminhamento.",
+            "format": "date-time",
+            "title": "Horario",
+            "type": "string"
+          },
+          "operador": {
+            "$ref": "#/components/schemas/OperadorIn"
+          }
+        },
+        "required": [
+          "operador",
+          "horario"
+        ],
+        "title": "InformarAgendamentoIn",
+        "type": "object"
+      },
+      "InformarAtendimentoIn": {
+        "examples": [
+          {
+            "execucao": {
+              "data_atendimento": "2026-12-15",
+              "executante": {
+                "cbo": "225125",
+                "cpf": "00000000272"
+              },
+              "numero_autorizacao": null,
+              "servico_classificacao": "121001"
+            },
+            "operador": {
+              "cpf": "00000000191",
+              "papel": "auxiliar_administrativo"
+            }
+          }
+        ],
+        "properties": {
+          "execucao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecucaoAmbulatorialPublicaIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Execução ambulatorial (produção BPA). Obrigatória nas instâncias que registram a execução; nas demais, é ignorada."
+          },
+          "operador": {
+            "$ref": "#/components/schemas/OperadorIn"
+          }
+        },
+        "required": [
+          "operador"
+        ],
+        "title": "InformarAtendimentoIn",
+        "type": "object"
+      },
+      "InformarFaltaIn": {
+        "examples": [
+          {
+            "operador": {
+              "cpf": "00000000191",
+              "papel": "auxiliar_administrativo"
+            }
+          }
+        ],
+        "properties": {
+          "operador": {
+            "$ref": "#/components/schemas/OperadorIn"
+          }
+        },
+        "required": [
+          "operador"
+        ],
+        "title": "InformarFaltaIn",
+        "type": "object"
+      },
+      "IntegracaoPublicaOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "sistema": {
+            "title": "Sistema",
+            "type": "string"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoIntegracaoPublicaOut"
+          }
+        },
+        "required": [
+          "id",
+          "sistema",
+          "situacao"
+        ],
+        "title": "IntegracaoPublicaOut",
+        "type": "object"
+      },
+      "JanelaAgendamentoOut": {
+        "properties": {
+          "data_maxima": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Maxima"
+          },
+          "data_minima": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Minima"
+          }
+        },
+        "title": "JanelaAgendamentoOut",
+        "type": "object"
+      },
+      "MotivoEncerramentoEncaminhamento": {
+        "description": "Por que o encaminhamento saiu do prestador (situação `devolvido` ou `cancelado`).",
+        "enum": [
+          "obito",
+          "ja_realizou",
+          "desistencia",
+          "impossibilidade_clinica",
+          "impossibilidade_contato",
+          "recusa_paciente",
+          "recusa_prestador",
+          "cancelamento_oferta",
+          "prazo_sem_acao_prestador",
+          "limite_faltas",
+          "solicitacao_cancelada"
+        ],
+        "title": "MotivoEncerramentoEncaminhamento",
+        "type": "string"
+      },
+      "MotivoEncerramentoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MotivoEncerramentoEncaminhamento"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "MotivoEncerramentoOut",
+        "type": "object"
+      },
+      "MunicipioPublicoOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "MunicipioPublicoOut",
+        "type": "object"
+      },
+      "OperadorIn": {
+        "properties": {
+          "cpf": {
+            "description": "CPF, só dígitos, de quem operou o sistema de terceiro. A pessoa precisa ter vínculo ativo, com acesso à plataforma, no estabelecimento da integração e a permissão da ação; a escrita é registrada em nome dela, declarada pela integração.",
+            "pattern": "^\\d{11}$",
+            "title": "Cpf",
+            "type": "string"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/PapelOperadorPrestador",
+            "description": "Papel com que a pessoa operou o sistema de terceiro. Com o CPF, aponta o vínculo dela no estabelecimento da integração: a mesma pessoa pode ter um vínculo por papel."
+          }
+        },
+        "required": [
+          "cpf",
+          "papel"
+        ],
+        "title": "OperadorIn",
+        "type": "object"
+      },
+      "PacientePublicoOut": {
+        "properties": {
+          "cns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cns"
+          },
+          "cpf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpf"
+          },
+          "data_nascimento": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Nascimento"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "registrado_com_dados_da_mae": {
+            "description": "Recém-nascido registrado com o cadastro da mãe: CPF, CNS e data de nascimento são da mãe.",
+            "title": "Registrado Com Dados Da Mae",
+            "type": "boolean"
+          },
+          "sexo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SexoPacienteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "telefone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "O telefone validado por SMS; sem validado, o primeiro cadastrado.",
+            "title": "Telefone"
+          }
+        },
+        "required": [
+          "nome",
+          "registrado_com_dados_da_mae"
+        ],
+        "title": "PacientePublicoOut",
+        "type": "object"
+      },
+      "PaginacaoCursorIn": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "O proximo_cursor da página anterior. Ausente na primeira página.",
+            "title": "Cursor"
+          },
+          "limite": {
+            "default": 100,
+            "description": "Itens por página.",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limite",
+            "type": "integer"
+          }
+        },
+        "title": "PaginacaoCursorIn",
+        "type": "object"
+      },
+      "PapelOperadorPrestador": {
+        "description": "Papel com que a pessoa operou o sistema de terceiro. Junto com o CPF, aponta um só vínculo ativo no\nestabelecimento: a plataforma admite um vínculo ativo por pessoa, estabelecimento e perfil, e cada papel\ndo prestador tem um perfil.",
+        "enum": [
+          "profissional_saude",
+          "auxiliar_administrativo"
+        ],
+        "title": "PapelOperadorPrestador",
+        "type": "string"
+      },
+      "Problema": {
+        "description": "Erro em `application/problem+json` (RFC 9457). Nunca leva texto de exceção.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Detail"
+          },
+          "erros": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErroCampoOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Erros"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "Problema",
+        "type": "object"
+      },
+      "RecursoEventoWebhookPublicoOut": {
+        "properties": {
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "encaminhamento",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "codigo"
+        ],
+        "title": "RecursoEventoWebhookPublicoOut",
+        "type": "object"
+      },
+      "ResultadoAgendamentoOut": {
+        "examples": [
+          {
+            "agendamento": {
+              "horario": "2026-12-15T09:30:00-03:00",
+              "situacao": {
+                "id": "agendado",
+                "nome": "Agendado"
+              }
+            },
+            "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+            "efeito": {
+              "id": "agendado",
+              "nome": "Agendado"
+            },
+            "situacao": {
+              "id": "agendado",
+              "nome": "Agendado"
+            }
+          }
+        ],
+        "properties": {
+          "agendamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgendamentoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Último agendamento do encaminhamento depois do comando."
+          },
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "efeito": {
+            "$ref": "#/components/schemas/EfeitoComandoOut"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoOut",
+            "description": "Situação do encaminhamento depois do comando."
+          }
+        },
+        "required": [
+          "codigo",
+          "efeito",
+          "situacao"
+        ],
+        "title": "ResultadoAgendamentoOut",
+        "type": "object"
+      },
+      "ResultadoAtendimentoOut": {
+        "examples": [
+          {
+            "agendamento": {
+              "horario": "2026-12-15T09:30:00-03:00",
+              "situacao": {
+                "id": "realizado",
+                "nome": "Realizado"
+              }
+            },
+            "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+            "efeito": {
+              "id": "atendimento_registrado",
+              "nome": "Atendimento registrado"
+            },
+            "situacao": {
+              "id": "atendido",
+              "nome": "Atendido"
+            }
+          }
+        ],
+        "properties": {
+          "agendamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgendamentoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Último agendamento do encaminhamento depois do comando."
+          },
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "efeito": {
+            "$ref": "#/components/schemas/EfeitoComandoOut"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoOut",
+            "description": "Situação do encaminhamento depois do comando."
+          }
+        },
+        "required": [
+          "codigo",
+          "efeito",
+          "situacao"
+        ],
+        "title": "ResultadoAtendimentoOut",
+        "type": "object"
+      },
+      "ResultadoFaltaOut": {
+        "examples": [
+          {
+            "agendamento": {
+              "horario": "2026-12-15T09:30:00-03:00",
+              "situacao": {
+                "id": "faltou",
+                "nome": "Faltou"
+              }
+            },
+            "codigo": "3f2b8c1e-5d4a-4b6f-9a0e-1c2d3e4f5a6b",
+            "efeito": {
+              "id": "falta_registrada",
+              "nome": "Falta registrada"
+            },
+            "situacao": {
+              "id": "faltou",
+              "nome": "Faltou"
+            }
+          }
+        ],
+        "properties": {
+          "agendamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgendamentoPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Último agendamento do encaminhamento depois do comando."
+          },
+          "codigo": {
+            "format": "uuid",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "efeito": {
+            "$ref": "#/components/schemas/EfeitoComandoOut"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoOut",
+            "description": "Situação do encaminhamento depois do comando."
+          }
+        },
+        "required": [
+          "codigo",
+          "efeito",
+          "situacao"
+        ],
+        "title": "ResultadoFaltaOut",
+        "type": "object"
+      },
+      "SexoPacienteOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SexoPacientePrestador"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SexoPacienteOut",
+        "type": "object"
+      },
+      "SexoPacientePrestador": {
+        "enum": [
+          "M",
+          "F",
+          "I"
+        ],
+        "title": "SexoPacientePrestador",
+        "type": "string"
+      },
+      "SituacaoAgendamentoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SituacaoAgendamentoPrestador"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SituacaoAgendamentoOut",
+        "type": "object"
+      },
+      "SituacaoAgendamentoPrestador": {
+        "enum": [
+          "agendado",
+          "faltou",
+          "realizado",
+          "cancelado"
+        ],
+        "title": "SituacaoAgendamentoPrestador",
+        "type": "string"
+      },
+      "SituacaoCredencialPublicaOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SituacaoCredencialTerceiro"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SituacaoCredencialPublicaOut",
+        "type": "object"
+      },
+      "SituacaoCredencialTerceiro": {
+        "enum": [
+          "vigente",
+          "em_substituicao",
+          "expirada",
+          "inativa"
+        ],
+        "title": "SituacaoCredencialTerceiro",
+        "type": "string"
+      },
+      "SituacaoEncaminhamentoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SituacaoEncaminhamentoPrestador"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SituacaoEncaminhamentoOut",
+        "type": "object"
+      },
+      "SituacaoEncaminhamentoPrestador": {
+        "description": "Situação do encaminhamento vista pelo prestador, derivada do status do encaminhamento, do item\ne do cancelamento (`EncaminhamentosPrestadorService.situacao`).",
+        "enum": [
+          "aguardando_agendamento",
+          "agendado",
+          "faltou",
+          "atendido",
+          "devolvido",
+          "cancelado"
+        ],
+        "title": "SituacaoEncaminhamentoPrestador",
+        "type": "string"
+      },
+      "SituacaoEndpointWebhook": {
+        "enum": [
+          "aguardando_confirmacao",
+          "ativo",
+          "suspenso",
+          "desativado"
+        ],
+        "title": "SituacaoEndpointWebhook",
+        "type": "string"
+      },
+      "SituacaoEndpointWebhookPublicaOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SituacaoEndpointWebhook"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SituacaoEndpointWebhookPublicaOut",
+        "type": "object"
+      },
+      "SituacaoIntegracaoPublicaOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SituacaoIntegracaoTerceiro"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SituacaoIntegracaoPublicaOut",
+        "type": "object"
+      },
+      "SituacaoIntegracaoTerceiro": {
+        "enum": [
+          "ativa",
+          "suspensa",
+          "revogada"
+        ],
+        "title": "SituacaoIntegracaoTerceiro",
+        "type": "string"
+      },
+      "SolicitantePublicoOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MunicipioPublicoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "SolicitantePublicoOut",
+        "type": "object"
+      },
+      "TipoEncaminhamentoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TipoEncaminhamentoPrestador"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "TipoEncaminhamentoOut",
+        "type": "object"
+      },
+      "TipoEncaminhamentoPrestador": {
+        "enum": [
+          "exame",
+          "especialidade"
+        ],
+        "title": "TipoEncaminhamentoPrestador",
+        "type": "string"
+      },
+      "TipoEventoIntegracao": {
+        "description": "Tipo do evento de domínio avisado ao sistema de terceiro. O evento é magro: diz o que mudou e em qual\nrecurso, e o detalhe vem de `GET /encaminhamentos/{codigo}`.",
+        "enum": [
+          "encaminhamento.criado",
+          "encaminhamento.cancelado",
+          "encaminhamento.agendamento_alterado"
+        ],
+        "title": "TipoEventoIntegracao",
+        "type": "string"
+      },
+      "TipoEventoPublicoOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/TipoEventoIntegracao"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "TipoEventoPublicoOut",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "AutenticacaoMaquina": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "API de máquina para sistemas de terceiros. Autenticação por token do Keycloak (client_credentials) no cabeçalho Authorization: Bearer. Erros em application/problem+json.",
+    "title": "API de interoperabilidade",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/interop/v1/encaminhamentos": {
+      "get": {
+        "description": "Lista os encaminhamentos ambulatoriais (exame e especialidade) feitos ao estabelecimento da integração, em ordem de encaminhamento, com o código e a situação, sem dado de paciente. Percorra as páginas pelo `proximo_cursor` até ele vir nulo, repetindo os mesmos filtros. Para a carga inicial e a reconciliação, liste as situações em aberto (`aguardando_agendamento`, `agendado`, `faltou`) e busque o detalhe só dos códigos que o sistema ainda não tem ou cuja situação mudou: cada detalhe conta no limite de requisições da integração. Para acompanhar o que mudou depois da carga inicial, use `alterado_desde`.",
+        "operationId": "listar_encaminhamentos",
+        "parameters": [
+          {
+            "description": "Uma ou mais situações. Repita o parâmetro para combinar: ?situacao=agendado&situacao=faltou.",
+            "in": "query",
+            "name": "situacao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/SituacaoEncaminhamentoPrestador"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Uma ou mais situações. Repita o parâmetro para combinar: ?situacao=agendado&situacao=faltou.",
+              "title": "Situacao"
+            }
+          },
+          {
+            "description": "Só encaminhamentos gravados a partir deste instante (ISO 8601 com offset), inclusive. Para buscar os novos, use o encaminhado_em do último lido menos uma margem de alguns minutos e descarte os códigos já conhecidos: um encaminhamento em lote pode ser confirmado depois, com instante anterior.",
+            "in": "query",
+            "name": "encaminhado_desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Só encaminhamentos gravados a partir deste instante (ISO 8601 com offset), inclusive. Para buscar os novos, use o encaminhado_em do último lido menos uma margem de alguns minutos e descarte os códigos já conhecidos: um encaminhamento em lote pode ser confirmado depois, com instante anterior.",
+              "title": "Encaminhado Desde"
+            }
+          },
+          {
+            "description": "Só encaminhamentos alterados a partir deste instante (ISO 8601 com offset), inclusive: encaminhamento, cancelamento ou devolução, agendamento, remarcação, cancelamento do agendamento, falta e atendimento. Alcança as alterações gravadas enquanto o estabelecimento tem integração ativa com encaminhamentos:ler e a instância grava eventos; para o que veio antes, liste as situações em aberto. Na instância que não registra as alterações, o filtro responde 422, e não uma página vazia. Para buscar o que mudou, use o instante da consulta anterior menos uma margem de alguns minutos e compare a situação com a que o sistema já tem: uma alteração pode ser confirmada depois, com instante anterior.",
+            "in": "query",
+            "name": "alterado_desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Só encaminhamentos alterados a partir deste instante (ISO 8601 com offset), inclusive: encaminhamento, cancelamento ou devolução, agendamento, remarcação, cancelamento do agendamento, falta e atendimento. Alcança as alterações gravadas enquanto o estabelecimento tem integração ativa com encaminhamentos:ler e a instância grava eventos; para o que veio antes, liste as situações em aberto. Na instância que não registra as alterações, o filtro responde 422, e não uma página vazia. Para buscar o que mudou, use o instante da consulta anterior menos uma margem de alguns minutos e compare a situação com a que o sistema já tem: uma alteração pode ser confirmada depois, com instante anterior.",
+              "title": "Alterado Desde"
+            }
+          },
+          {
+            "description": "O proximo_cursor da página anterior. Ausente na primeira página.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "O proximo_cursor da página anterior. Ausente na primeira página.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Itens por página.",
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Itens por página.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncaminhamentosPaginaOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A integração não tem permissão para esta operação.",
+                  "status": 403,
+                  "title": "Acesso negado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                  "status": 422,
+                  "title": "Entrada inválida",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Encaminhamentos do prestador",
+        "tags": [
+          "encaminhamentos:ler"
+        ],
+        "x-escopo": "encaminhamentos:ler"
+      }
+    },
+    "/api/interop/v1/encaminhamentos/{codigo}": {
+      "get": {
+        "description": "Dados para agendar: procedimento ou especialidade, janela de agendamento, último agendamento, solicitante e identificação do paciente. Encaminhamento inexistente ou de outro estabelecimento responde 404. Cada chamada fica registrada na auditoria de acesso.",
+        "operationId": "detalhar_encaminhamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Codigo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncaminhamentoDetalheOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A integração não tem permissão para esta operação.",
+                  "status": 403,
+                  "title": "Acesso negado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Recurso não encontrado.",
+                  "status": 404,
+                  "title": "Não encontrado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                  "status": 422,
+                  "title": "Entrada inválida",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Detalhe do encaminhamento",
+        "tags": [
+          "encaminhamentos:ler"
+        ],
+        "x-escopo": "encaminhamentos:ler",
+        "x-escopos-opcionais": [
+          {
+            "efeito": "a resposta traz `clinico`, com o CID principal, as comorbidades e a justificativa clínica.",
+            "escopo": "encaminhamentos:ler_clinico",
+            "exemplo": 1
+          }
+        ]
+      }
+    },
+    "/api/interop/v1/encaminhamentos/{codigo}/agendamento": {
+      "put": {
+        "description": "Informa o horário do atendimento. O comando é declarativo: encaminhamento aguardando agendamento ou com falta é agendado (`agendado`); agendado em outro horário é remarcado (`remarcado`); agendado no mesmo horário fica como está (`sem_alteracao`). O horário precisa respeitar a janela de agendamento do detalhe e não pode estar no passado; fora disso, 422. Encaminhamento encerrado, ou com o agendamento anterior cancelado, também responde 422. O paciente recebe o SMS de confirmação, como no agendamento pela tela. Operador sem vínculo ativo no papel declarado e no estabelecimento: 422; sem a permissão de agendar ou de remarcar: 403.",
+        "operationId": "informar_agendamento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Codigo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InformarAgendamentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoAgendamentoOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A requisição não pôde ser interpretada.",
+                  "status": 400,
+                  "title": "Requisição inválida",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Requisição inválida"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "operador-sem-a-permissao-da-acao": {
+                    "summary": "Operador sem a permissão da ação",
+                    "value": {
+                      "detail": "O operador informado não tem permissão para esta ação.",
+                      "status": 403,
+                      "title": "Acesso negado",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Recurso não encontrado.",
+                  "status": 404,
+                  "title": "Não encontrado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "mesma-idempotency-key-com-outro-corpo": {
+                    "summary": "Mesma Idempotency-Key com outro corpo",
+                    "value": {
+                      "detail": "A chave de idempotência já foi usada com outro conteúdo.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  },
+                  "trava-em-disputa-reenviar-com-a-mesma-chave": {
+                    "summary": "Trava em disputa (reenviar com a mesma chave)",
+                    "value": {
+                      "detail": "O encaminhamento está sendo alterado por outra operação. Reenvie com a mesma Idempotency-Key depois do tempo indicado em Retry-After.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Conflito"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo da requisição passa do limite de 64 KiB.",
+                  "status": 413,
+                  "title": "Corpo grande demais",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Corpo grande demais"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "corpo-ou-parametros-fora-do-contrato": {
+                    "summary": "Corpo ou parâmetros fora do contrato",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "encaminhamento-encerrado": {
+                    "summary": "Encaminhamento encerrado",
+                    "value": {
+                      "detail": "O encaminhamento está encerrado e não aceita agendamento.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "fora-da-janela-de-agendamento": {
+                    "summary": "Fora da janela de agendamento",
+                    "value": {
+                      "detail": "A data do agendamento não respeita o prazo mínimo de 5 dia(s) a partir do encaminhamento da Regulação. A primeira data permitida é 20/12/2026.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "horario-no-passado": {
+                    "summary": "Horário no passado",
+                    "value": {
+                      "detail": "A data e hora informadas não podem ser retroativas.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "operador-sem-vinculo-ativo-no-estabelecimento": {
+                    "summary": "Operador sem vínculo ativo no estabelecimento",
+                    "value": {
+                      "detail": "O operador informado não tem vínculo ativo, com acesso à plataforma, no papel declarado e no estabelecimento da integração.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "sem-operador": {
+                    "summary": "Sem operador",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "erros": [
+                        {
+                          "campo": "dados.operador",
+                          "mensagem": "Field required"
+                        }
+                      ],
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Informar agendamento",
+        "tags": [
+          "agendamentos:informar"
+        ],
+        "x-escopo": "agendamentos:informar"
+      }
+    },
+    "/api/interop/v1/encaminhamentos/{codigo}/atendimento": {
+      "post": {
+        "description": "Registra o atendimento realizado no agendamento ativo, a partir da data agendada, e o encaminhamento passa a `atendido`. Nas instâncias que registram a execução ambulatorial (produção BPA), `execucao` é obrigatória, com o executante (CPF e CBO de um profissional de saúde do prestador) e a data efetiva; nas demais, é ignorada. Encaminhamento já atendido responde `sem_alteracao`. Agendamento de retorno não faz parte da v1.",
+        "operationId": "informar_atendimento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Codigo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InformarAtendimentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoAtendimentoOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A requisição não pôde ser interpretada.",
+                  "status": 400,
+                  "title": "Requisição inválida",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Requisição inválida"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "operador-sem-a-permissao-da-acao": {
+                    "summary": "Operador sem a permissão da ação",
+                    "value": {
+                      "detail": "O operador informado não tem permissão para esta ação.",
+                      "status": 403,
+                      "title": "Acesso negado",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Recurso não encontrado.",
+                  "status": 404,
+                  "title": "Não encontrado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "mesma-idempotency-key-com-outro-corpo": {
+                    "summary": "Mesma Idempotency-Key com outro corpo",
+                    "value": {
+                      "detail": "A chave de idempotência já foi usada com outro conteúdo.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  },
+                  "trava-em-disputa-reenviar-com-a-mesma-chave": {
+                    "summary": "Trava em disputa (reenviar com a mesma chave)",
+                    "value": {
+                      "detail": "O encaminhamento está sendo alterado por outra operação. Reenvie com a mesma Idempotency-Key depois do tempo indicado em Retry-After.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Conflito"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo da requisição passa do limite de 64 KiB.",
+                  "status": 413,
+                  "title": "Corpo grande demais",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Corpo grande demais"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "corpo-ou-parametros-fora-do-contrato": {
+                    "summary": "Corpo ou parâmetros fora do contrato",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "execucao-ambulatorial-ausente-instancias-com-producao-bpa": {
+                    "summary": "Execução ambulatorial ausente (instâncias com produção BPA)",
+                    "value": {
+                      "detail": "Finalize o atendimento informando os dados da execução ambulatorial.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "executante-nao-encontrado": {
+                    "summary": "Executante não encontrado",
+                    "value": {
+                      "detail": "Executante não encontrado: informe o CPF e o CBO de um profissional de saúde com vínculo ativo no prestador.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "operador-sem-vinculo-ativo-no-estabelecimento": {
+                    "summary": "Operador sem vínculo ativo no estabelecimento",
+                    "value": {
+                      "detail": "O operador informado não tem vínculo ativo, com acesso à plataforma, no papel declarado e no estabelecimento da integração.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "sem-operador": {
+                    "summary": "Sem operador",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "erros": [
+                        {
+                          "campo": "dados.operador",
+                          "mensagem": "Field required"
+                        }
+                      ],
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Informar atendimento realizado",
+        "tags": [
+          "agendamentos:concluir"
+        ],
+        "x-escopo": "agendamentos:concluir"
+      }
+    },
+    "/api/interop/v1/encaminhamentos/{codigo}/falta": {
+      "post": {
+        "description": "Registra a falta do paciente no agendamento ativo, a partir da data agendada. Abaixo do limite de faltas, a situação passa a `faltou` e o encaminhamento pode ser agendado de novo; no limite, ele é devolvido à regulação (`devolvido`). Se o último agendamento já está em falta, responde `sem_alteracao`. Sem agendamento ativo, ou antes da data agendada, 422.",
+        "operationId": "informar_falta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Codigo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InformarFaltaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoFaltaOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A requisição não pôde ser interpretada.",
+                  "status": 400,
+                  "title": "Requisição inválida",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Requisição inválida"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "operador-sem-a-permissao-da-acao": {
+                    "summary": "Operador sem a permissão da ação",
+                    "value": {
+                      "detail": "O operador informado não tem permissão para esta ação.",
+                      "status": 403,
+                      "title": "Acesso negado",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Recurso não encontrado.",
+                  "status": 404,
+                  "title": "Não encontrado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "mesma-idempotency-key-com-outro-corpo": {
+                    "summary": "Mesma Idempotency-Key com outro corpo",
+                    "value": {
+                      "detail": "A chave de idempotência já foi usada com outro conteúdo.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  },
+                  "trava-em-disputa-reenviar-com-a-mesma-chave": {
+                    "summary": "Trava em disputa (reenviar com a mesma chave)",
+                    "value": {
+                      "detail": "O encaminhamento está sendo alterado por outra operação. Reenvie com a mesma Idempotency-Key depois do tempo indicado em Retry-After.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Conflito"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo da requisição passa do limite de 64 KiB.",
+                  "status": 413,
+                  "title": "Corpo grande demais",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Corpo grande demais"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "corpo-ou-parametros-fora-do-contrato": {
+                    "summary": "Corpo ou parâmetros fora do contrato",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "operador-sem-vinculo-ativo-no-estabelecimento": {
+                    "summary": "Operador sem vínculo ativo no estabelecimento",
+                    "value": {
+                      "detail": "O operador informado não tem vínculo ativo, com acesso à plataforma, no papel declarado e no estabelecimento da integração.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "sem-agendamento-ativo": {
+                    "summary": "Sem agendamento ativo",
+                    "value": {
+                      "detail": "O encaminhamento não tem agendamento ativo para registrar a falta.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "sem-operador": {
+                    "summary": "Sem operador",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "erros": [
+                        {
+                          "campo": "dados.operador",
+                          "mensagem": "Field required"
+                        }
+                      ],
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Informar falta",
+        "tags": [
+          "agendamentos:situacao"
+        ],
+        "x-escopo": "agendamentos:situacao"
+      }
+    },
+    "/api/interop/v1/eu": {
+      "get": {
+        "description": "Valida a credencial e mostra o que ela alcança. Não exige escopo. Use para conferir a configuração antes de chamar as demais rotas.",
+        "operationId": "obter_eu",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EuOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Integração, estabelecimento, credencial e escopos de quem chama",
+        "tags": [
+          "Início"
+        ]
+      }
+    },
+    "/api/interop/v1/webhooks/chaves": {
+      "get": {
+        "description": "Chaves Ed25519 que assinam os webhooks desta instância. Verifique `webhook-signature` com qualquer uma delas. Guarde as chaves e consulte de novo quando uma assinatura não conferir com nenhuma: na rotação, a nova chave aparece aqui antes de passar a assinar sozinha. Não exige escopo.",
+        "operationId": "listar_chaves_webhook",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChavesWebhookOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Chaves públicas dos webhooks",
+        "tags": [
+          "Início"
+        ]
+      }
+    },
+    "/api/interop/v1/webhooks/confirmacao": {
+      "post": {
+        "description": "Confirma que o sistema recebe no endpoint cadastrado pela coordenação, com o `endpoint.codigo` e o `desafio` da mensagem `webhook.verificacao` que chegou a ele (verifique a assinatura antes). A partir daí o endpoint passa a `ativo` e recebe os eventos dos tipos assinados. O desafio vale 24 horas e é de uso único; vencido ou trocado, 422, e a coordenação reenvia. Confirmar de novo um endpoint ativo devolve o mesmo resultado. Endpoint de outra integração responde 404; suspenso ou desativado, 409.",
+        "operationId": "confirmar_endpoint_webhook",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmarEndpointWebhookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointWebhookConfirmadoOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Token ausente, inválido ou de credencial não vigente.",
+                  "status": 401,
+                  "title": "Não autenticado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não autenticado"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "A integração não tem permissão para esta operação.",
+                  "status": 403,
+                  "title": "Acesso negado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Acesso negado"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Recurso não encontrado.",
+                  "status": 404,
+                  "title": "Não encontrado",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "endpoint-suspenso-ou-desativado": {
+                    "summary": "Endpoint suspenso ou desativado",
+                    "value": {
+                      "detail": "O endpoint não aguarda confirmação: ele foi suspenso ou desativado.",
+                      "status": 409,
+                      "title": "Conflito",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Conflito"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "O corpo da requisição passa do limite de 64 KiB.",
+                  "status": 413,
+                  "title": "Corpo grande demais",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Corpo grande demais"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "examples": {
+                  "corpo-ou-parametros-fora-do-contrato": {
+                    "summary": "Corpo ou parâmetros fora do contrato",
+                    "value": {
+                      "detail": "O corpo ou os parâmetros não atendem ao contrato.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  },
+                  "desafio-invalido-ou-expirado": {
+                    "summary": "Desafio inválido ou expirado",
+                    "value": {
+                      "detail": "Desafio inválido ou expirado. Peça à coordenação o reenvio do desafio e confirme com o valor recebido.",
+                      "status": 422,
+                      "title": "Entrada inválida",
+                      "type": "about:blank"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Entrada inválida"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Limite de requisições atingido. Tente de novo depois do tempo indicado em Retry-After.",
+                  "status": 429,
+                  "title": "Muitas requisições",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Muitas requisições",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Erro interno. Tente de novo mais tarde.",
+                  "status": 500,
+                  "title": "Erro interno",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Erro interno"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "detail": "Serviço temporariamente indisponível. Tente de novo mais tarde.",
+                  "status": 503,
+                  "title": "Serviço indisponível",
+                  "type": "about:blank"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description": "Serviço indisponível",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de tentar de novo.",
+                "example": 30,
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AutenticacaoMaquina": []
+          }
+        ],
+        "summary": "Confirmar endpoint de webhook",
+        "tags": [
+          "webhooks:confirmar"
+        ],
+        "x-escopo": "webhooks:confirmar"
+      }
+    }
+  },
+  "servers": [],
+  "webhooks": {
+    "evento": {
+      "post": {
+        "description": "Enviado ao endpoint ativo para cada evento dos tipos assinados, na ordem de cada encaminhamento. Responda 2xx em até 10 segundos depois de verificar a assinatura e guardar o evento; processe depois. Sem 2xx, a mensagem volta com recuo crescente por até 7 dias.",
+        "operationId": "webhook_evento",
+        "parameters": [
+          {
+            "description": "Identificador da mensagem, o mesmo `id` do corpo. Use-o para descartar repetições.",
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Instante do envio em segundos desde a época Unix. Recuse mensagens fora de uma tolerância (5 minutos).",
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Assinaturas `v1a,<base64>` separadas por espaço, uma por chave vigente: Ed25519 sobre `<webhook-id>.<webhook-timestamp>.<corpo>`, com o corpo nos bytes recebidos. Basta uma conferir com uma chave de `GET /webhooks/chaves`.",
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventoWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "Recebido. Qualquer outro status conta como falha."
+          }
+        },
+        "summary": "Evento de encaminhamento"
+      }
+    },
+    "verificacao": {
+      "post": {
+        "description": "Enviada ao endpoint recém-cadastrado e a cada reenvio do desafio. Confirme com `POST /webhooks/confirmacao`; a resposta a esta mensagem só precisa ser 2xx.",
+        "operationId": "webhook_verificacao",
+        "parameters": [
+          {
+            "description": "Identificador da mensagem, o mesmo `id` do corpo. Use-o para descartar repetições.",
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Instante do envio em segundos desde a época Unix. Recuse mensagens fora de uma tolerância (5 minutos).",
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Assinaturas `v1a,<base64>` separadas por espaço, uma por chave vigente: Ed25519 sobre `<webhook-id>.<webhook-timestamp>.<corpo>`, com o corpo nos bytes recebidos. Basta uma conferir com uma chave de `GET /webhooks/chaves`.",
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesafioWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "Recebido. Qualquer outro status conta como falha."
+          }
+        },
+        "summary": "Verificação do endpoint"
+      }
+    }
+  }
+}

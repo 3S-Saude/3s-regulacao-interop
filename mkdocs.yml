@@ -1,0 +1,83 @@
+# Site do guia do integrador (GitHub Pages). O workflow .github/workflows/pages.yml do repositório copia publico/,
+# kit/, postman/ e openapi/ para _fonte_site/, junta o Mermaid em versão fixa, constrói com --strict e acrescenta a
+# referência da API em api/. Nenhuma página busca script, fonte ou imagem de terceiros.
+# Página nova no guia entra também em `nav`: com `omitted_files: warn`, a construção falha sem ela.
+site_name: API de interoperabilidade
+site_description: Guia do integrador, contrato da API e kit para desenvolver sem credencial.
+site_url: https://3s-saude.github.io/3s-regulacao-interop/
+# Sem repo_url: com ele, o tema consulta a API do GitHub a cada sessão. O link ao repositório fica no rodapé.
+docs_dir: _fonte_site
+site_dir: _site
+
+theme:
+  name: material
+  language: pt-BR
+  # Sem fontes do Google: o site não chama terceiros para exibir texto.
+  font: false
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Usar o tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Usar o tema claro
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+      # Âncoras com acento, como no GitHub: os links entre páginas valem nos dois lugares.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/3S-Saude/3s-regulacao-interop
+      name: Repositório no GitHub
+
+# Copiado pelo workflow do Pages. Com o Mermaid já carregado, o tema não o busca no CDN.
+extra_javascript:
+  - assets/javascripts/mermaid.min.js
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+nav:
+  - Início: publico/README.md
+  - Acesso: publico/acesso.md
+  - Encaminhamentos: publico/encaminhamentos.md
+  - Comandos: publico/comandos.md
+  - Webhooks: publico/webhooks.md
+  - Credencial real: publico/credencial-real.md
+  - Kit do integrador: kit/README.md
+  - Postman: postman/README.md
+  # Gerada pelo workflow depois do build (Redoc sobre openapi/interop-v1.json). Com domínio próprio, troque o endereço.
+  - Referência da API: https://3s-saude.github.io/3s-regulacao-interop/api/

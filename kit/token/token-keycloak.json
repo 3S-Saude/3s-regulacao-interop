@@ -1,0 +1,163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Token do Keycloak (simulado pelo kit do integrador)",
+    "version": "1.0.0",
+    "description": "Simula o endpoint de token do Keycloak para client_credentials, com o mesmo caminho, os mesmos parâmetros e o mesmo formato de resposta. O mock aceita qualquer client e devolve sempre o mesmo token fictício. Com a credencial real, mude só o endereço, o realm, o client_id e o client_secret."
+  },
+  "paths": {
+    "/realms/{realm}/protocol/openid-connect/token": {
+      "post": {
+        "operationId": "obter_token",
+        "summary": "Token por client_credentials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "realm",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Realm dos clients de terceiros da instância."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grant_type",
+                  "client_id",
+                  "client_secret"
+                ],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "client_credentials"
+                    ]
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "client_secret": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token emitido. Guarde-o até perto de expires_in e peça outro depois.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "access_token",
+                    "expires_in",
+                    "token_type"
+                  ],
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "refresh_expires_in": {
+                      "type": "integer"
+                    },
+                    "token_type": {
+                      "type": "string"
+                    },
+                    "not-before-policy": {
+                      "type": "integer"
+                    },
+                    "scope": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImtpdC1pbnRlZ3JhZG9yLWZpY3RpY2lhIn0.eyJleHAiOjE3OTYzOTA3MzIsImlhdCI6MTc5NjM5MDQzMiwianRpIjoiMmM0ZTZhOGItMGQxZi00YTNiLTljNWQtN2U5ZjFhM2I1YzdkIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo0MDExL3JlYWxtcy9pbnRlcm9wIiwiYXVkIjoiaW50ZXJvcC1raXQiLCJzdWIiOiI4YjBkMmY0YS02YzhlLTRhMWItOWQzZi01YTdjOWUxYjNkNWYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJraXQtaW50ZWdyYWRvciIsImNsaWVudF9pZCI6ImtpdC1pbnRlZ3JhZG9yIn0.YXNzaW5hdHVyYS1maWN0aWNpYS1kby1raXQ",
+                  "expires_in": 300,
+                  "refresh_expires_in": 0,
+                  "token_type": "Bearer",
+                  "not-before-policy": 0,
+                  "scope": "profile email"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetros inválidos, como um grant_type diferente de client_credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "unsupported_grant_type",
+                  "error_description": "Unsupported grant_type"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial recusada: client inexistente, desabilitado (credencial inativada ou vencida) ou segredo errado. O código em error varia com a versão do Keycloak; trate qualquer 401 do token como credencial inválida, sem repetir em laço.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "segredo_errado": {
+                    "summary": "Segredo errado",
+                    "value": {
+                      "error": "unauthorized_client",
+                      "error_description": "Invalid client or Invalid client credentials"
+                    }
+                  },
+                  "client_inexistente": {
+                    "summary": "Client inexistente ou desabilitado",
+                    "value": {
+                      "error": "invalid_client",
+                      "error_description": "Invalid client or Invalid client credentials"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
