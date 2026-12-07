@@ -1,0 +1,30 @@
+/* Fontes da identidade da 3S Saúde, servidas pelo próprio site (OFL-1.1). O workflow do Pages baixa os arquivos do
+   registro do npm, em versão fixa e com a integridade conferida, para assets/fontes/. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../../assets/fontes/archivo-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../../assets/fontes/archivo-latin-wght-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../assets/fontes/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../assets/fontes/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}

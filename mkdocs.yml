@@ -1,6 +1,6 @@
 # Site do guia do integrador (GitHub Pages). O workflow .github/workflows/pages.yml do repositório copia publico/,
-# kit/, postman/ e openapi/ para _fonte_site/, junta o Mermaid em versão fixa, constrói com --strict e acrescenta a
-# referência da API em api/. Nenhuma página busca script, fonte ou imagem de terceiros.
+# kit/, postman/ e openapi/ para _fonte_site/, junta o Mermaid e as fontes em versão fixa, constrói com --strict e
+# acrescenta a referência da API em api/. Nenhuma página busca script, fonte ou imagem de terceiros.
 # Página nova no guia entra também em `nav`: com `omitted_files: warn`, a construção falha sem ela.
 site_name: API de interoperabilidade
 site_description: Guia do integrador, contrato da API e kit para desenvolver sem credencial.
@@ -12,7 +12,10 @@ site_dir: _site
 theme:
   name: material
   language: pt-BR
-  # Sem fontes do Google: o site não chama terceiros para exibir texto.
+  # Identidade visual da 3S Saúde (logo, símbolo, cores e fontes de 3ssaude.com) em publico/assets/marca/.
+  logo: publico/assets/marca/3s-saude.svg
+  favicon: publico/assets/marca/3s-simbolo.svg
+  # Sem fontes do Google: as da marca (Archivo e IBM Plex Mono) são servidas pelo próprio site, em fontes.css.
   font: false
   features:
     - content.code.copy
@@ -20,14 +23,20 @@ theme:
     - navigation.top
     - search.highlight
     - toc.follow
+  # Cores da marca em tema.css: barra branca com a logo colorida no tema claro, barra na tinta com a logo negativa no
+  # escuro.
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Usar o tema escuro
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Usar o tema claro
@@ -56,6 +65,11 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/3S-Saude/3s-regulacao-interop
       name: Repositório no GitHub
+
+# Fontes antes do tema: tema.css usa as famílias declaradas em fontes.css.
+extra_css:
+  - publico/assets/marca/fontes.css
+  - publico/assets/marca/tema.css
 
 # Copiado pelo workflow do Pages. Com o Mermaid já carregado, o tema não o busca no CDN.
 extra_javascript:
