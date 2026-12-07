@@ -1,9 +1,13 @@
+# Construção e publicação do site no GitHub Pages (fonte "GitHub Actions" em Settings > Pages). Este arquivo muda só
+# por PR revisado: a sincronização automática do guia não toca em .github/.
+#
 # Em PR para a main, só constrói: o PR sync/<versão> mostra link ou âncora que o MkDocs recusa (--strict) antes do
 # merge. A publicação roda no push na main ou à mão.
 #
 # Site: guia (MkDocs Material, configuração no mkdocs.yml da raiz) e referência da API (Redoc sobre
-# openapi/interop-v1.json) em https://3s-saude.github.io/3s-regulacao-interop/. O Mermaid e o Redoc são servidos pelo
-# próprio site, em versão fixa e com a integridade conferida: nenhuma página busca script, fonte ou imagem de terceiros.
+# openapi/interop-v1.json) em https://3s-saude.github.io/3s-regulacao-interop/. O Mermaid, o Redoc e as fontes da marca
+# são servidos pelo próprio site, em versão fixa e com a integridade conferida: nenhuma página busca script, fonte ou
+# imagem de terceiros.
 name: Pages
 
 on:
@@ -36,6 +40,11 @@ jobs:
             MERMAID_INTEGRIDADE: sha512-V6K3C8EBdEsPFZXSKMJe6ppQOENxuHARr9GvHX4hh47lAbhMRD9qf4oEK7LoaRQxULMa80/qt5gHO73aCleBBg==
             REDOC_VERSAO: 2.5.4
             REDOC_INTEGRIDADE: sha512-M6jWhG1qoBnH6TFmzJnstyCZ87HmOY/UzDm78mHiYihEdlV/YcS9ogOo1NlElnJMeLsyxHFe2yFc4sNjHTrABQ==
+            # Fontes da marca (licença OFL-1.1): @fontsource-variable/archivo e @fontsource/ibm-plex-mono.
+            ARCHIVO_VERSAO: 5.3.1
+            ARCHIVO_INTEGRIDADE: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==
+            PLEX_MONO_VERSAO: 5.3.2
+            PLEX_MONO_INTEGRIDADE: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==
         steps:
             - name: Baixar código
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,25 +69,42 @@ jobs:
                   mkdir _fonte_site
                   cp -R publico kit postman openapi _fonte_site/
 
-            - name: Mermaid e Redoc (versão fixa, integridade conferida)
+            - name: Mermaid, Redoc e fontes (versão fixa, integridade conferida)
               # Sem o Mermaid carregado, o tema o busca no unpkg a cada visita; o mkdocs.yml declara este arquivo em
-              # extra_javascript. O Redoc vai para api/ depois da construção.
+              # extra_javascript. As fontes são as que publico/assets/marca/fontes.css declara, com a licença ao lado.
+              # O Redoc vai para api/ depois da construção.
               run: |
                   set -euo pipefail
-                  baixar() { # pacote versão integridade arquivo-no-pacote destino
-                      local tgz="$RUNNER_TEMP/$1-$2.tgz"
-                      curl -fsSL --proto '=https' --retry 3 "https://registry.npmjs.org/$1/-/$1-$2.tgz" -o "$tgz"
+                  baixar() { # pacote versão integridade: grava $RUNNER_TEMP/<nome sem escopo>-<versão>.tgz
+                      local tgz="$RUNNER_TEMP/${1##*/}-$2.tgz"
+                      curl -fsSL --proto '=https' --retry 3 "https://registry.npmjs.org/$1/-/${1##*/}-$2.tgz" -o "$tgz"
                       if [ "sha512-$(openssl dgst -sha512 -binary "$tgz" | openssl base64 -A)" != "$3" ]; then
                           echo "::error::Integridade divergente em $1@$2."
                           exit 1
                       fi
-                      mkdir -p "$(dirname "$5")"
-                      tar -xzOf "$tgz" "package/$4" > "$5"
                   }
-                  baixar mermaid "$MERMAID_VERSAO" "$MERMAID_INTEGRIDADE" dist/mermaid.min.js \
-                      _fonte_site/assets/javascripts/mermaid.min.js
-                  baixar redoc "$REDOC_VERSAO" "$REDOC_INTEGRIDADE" bundles/redoc.standalone.js \
-                      "$RUNNER_TEMP/redoc.standalone.js"
+                  extrair() { # <nome sem escopo>-<versão> arquivo-no-pacote destino
+                      mkdir -p "$(dirname "$3")"
+                      tar -xzOf "$RUNNER_TEMP/$1.tgz" "package/$2" > "$3"
+                  }
+                  baixar mermaid "$MERMAID_VERSAO" "$MERMAID_INTEGRIDADE"
+                  extrair "mermaid-$MERMAID_VERSAO" dist/mermaid.min.js _fonte_site/assets/javascripts/mermaid.min.js
+                  baixar redoc "$REDOC_VERSAO" "$REDOC_INTEGRIDADE"
+                  extrair "redoc-$REDOC_VERSAO" bundles/redoc.standalone.js "$RUNNER_TEMP/redoc.standalone.js"
+                  baixar @fontsource-variable/archivo "$ARCHIVO_VERSAO" "$ARCHIVO_INTEGRIDADE"
+                  archivo="archivo-$ARCHIVO_VERSAO"
+                  extrair "$archivo" files/archivo-latin-wght-normal.woff2 \
+                      _fonte_site/assets/fontes/archivo-latin-wght-normal.woff2
+                  extrair "$archivo" files/archivo-latin-wght-italic.woff2 \
+                      _fonte_site/assets/fontes/archivo-latin-wght-italic.woff2
+                  extrair "$archivo" LICENSE _fonte_site/assets/fontes/LICENSE-archivo.txt
+                  baixar @fontsource/ibm-plex-mono "$PLEX_MONO_VERSAO" "$PLEX_MONO_INTEGRIDADE"
+                  plex="ibm-plex-mono-$PLEX_MONO_VERSAO"
+                  extrair "$plex" files/ibm-plex-mono-latin-400-normal.woff2 \
+                      _fonte_site/assets/fontes/ibm-plex-mono-latin-400-normal.woff2
+                  extrair "$plex" files/ibm-plex-mono-latin-500-normal.woff2 \
+                      _fonte_site/assets/fontes/ibm-plex-mono-latin-500-normal.woff2
+                  extrair "$plex" LICENSE _fonte_site/assets/fontes/LICENSE-ibm-plex-mono.txt
 
             - name: Guia
               run: python -m mkdocs build --strict
@@ -101,7 +127,7 @@ jobs:
                   mkdir -p _site/api
                   cp "$RUNNER_TEMP/redoc.standalone.js" _site/api/redoc.standalone.js
                   # A CSP recusa qualquer endereço fora do site, inclusive o logo que o rodapé do Redoc busca no CDN
-                  # da Redocly (não há opção para desligá-lo).
+                  # da Redocly (não há opção para desligá-lo). Logo, fontes e cores são os da marca, do guia.
                   cat > _site/api/index.html <<'HTML'
                   <!doctype html>
                   <html lang="pt-BR">
@@ -110,16 +136,19 @@ jobs:
                   <meta name="viewport" content="width=device-width, initial-scale=1">
                   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
                   <title>Referência da API de interoperabilidade</title>
+                  <link rel="icon" href="../publico/assets/marca/3s-simbolo.svg" type="image/svg+xml">
+                  <link rel="stylesheet" href="../publico/assets/marca/fontes.css">
                   <style>
-                  body { margin: 0; }
-                  .topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: 3rem; padding: 0 1rem; background: #4051b5; font: 600 0.95rem/1 system-ui, sans-serif; }
-                  .topo a { color: #fff; text-decoration: none; }
-                  .topo a:hover { text-decoration: underline; }
+                  body { margin: 0; font-family: Archivo, system-ui, sans-serif; }
+                  .topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 0.9rem; height: 3rem; padding: 0 1rem; background: #fff; border-bottom: 1px solid #c9cfcd; }
+                  .topo img { display: block; height: 1.6rem; width: auto; }
+                  .topo a { padding-left: 0.9rem; border-left: 1px solid #c9cfcd; color: #494860; font-size: 0.95rem; font-weight: 600; line-height: 1.6rem; text-decoration: none; }
+                  .topo a:hover { color: #2f7a62; }
                   </style>
                   </head>
                   <body>
-                  <header class="topo"><a href="../publico/">API de interoperabilidade: guia do integrador</a></header>
-                  <redoc spec-url="../openapi/interop-v1.json" scroll-y-offset=".topo"></redoc>
+                  <header class="topo"><img src="../publico/assets/marca/3s-saude.svg" alt="3S Saúde"><a href="../publico/">API de interoperabilidade: guia do integrador</a></header>
+                  <redoc spec-url="../openapi/interop-v1.json" scroll-y-offset=".topo" theme='{"colors":{"primary":{"main":"#494860"},"success":{"main":"#2f7a62"},"text":{"primary":"#3b3a4f"},"border":{"dark":"#c9cfcd","light":"#e3e7e5"}},"typography":{"fontFamily":"Archivo, system-ui, sans-serif","headings":{"fontFamily":"Archivo, system-ui, sans-serif","fontWeight":"700"},"code":{"fontFamily":"\"IBM Plex Mono\", monospace"},"links":{"color":"#2f7a62","visited":"#2f7a62","hover":"#494860"}},"sidebar":{"backgroundColor":"#f4f6f5","textColor":"#3b3a4f","activeTextColor":"#2f7a62"},"rightPanel":{"backgroundColor":"#3b3a4f"}}'></redoc>
                   <script src="redoc.standalone.js"></script>
                   </body>
                   </html>
